@@ -1,1 +1,20 @@
 
+package NEXUM;
+
+public enum PassengerType {
+    REGULAR(0.0),
+    STUDENT(0.20),
+    SENIOR_CITIZEN(0.20),
+    PWD(0.20),
+    PREGNANT(0.0);
+
+    private final double discountRate;
+
+    PassengerType(double discountRate) {
+        this.discountRate = discountRate;
+    }
+
+    public double getDiscountRate() {
+        return discountRate;
+    }
+}
