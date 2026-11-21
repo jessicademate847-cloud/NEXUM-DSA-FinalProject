@@ -1,1 +1,108 @@
 
+package NEXUM;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MyQueue<T> {
+    private Node<T> front;
+    private Node<T> rear;
+    private int size;
+
+    public MyQueue() {
+        this.front = null;
+        this.rear = null;
+        this.size = 0;
+    }
+
+    public boolean isEmpty() {
+        return front == null;
+    }
+
+    public int size() {
+        return size;
+    }
+
+    public void enqueue(T item) {
+        Node<T> newNode = new Node<>(item);
+        if (isEmpty()) {
+            front = newNode;
+            rear = newNode;
+        } else {
+            rear.next = newNode;
+            rear = newNode;
+        }
+        size++;
+    }
+
+    public T dequeue() {
+        if (isEmpty()) {
+            return null;
+        }
+        T item = front.data;
+        front = front.next;
+        size--;
+        if (front == null) {
+            rear = null;
+        }
+        return item;
+    }
+
+    public Passenger removeByTicket(String ticketNumber) {
+        if (isEmpty()) return null;
+
+        Node<T> current = front;
+        Node<T> previous = null;
+
+        while (current != null) {
+            if (current.data instanceof Passenger) {
+                Passenger p = (Passenger) current.data;
+                if (p.getTicketNumber().equalsIgnoreCase(ticketNumber)) {
+                    if (previous == null) {
+                        front = front.next;
+                        if (front == null) rear = null;
+                    } else {
+                        previous.next = current.next;
+                        if (current == rear) {
+                            rear = previous;
+                        }
+                    }
+                    size--;
+                    reindexQueue();
+                    return p;
+                }
+            }
+            previous = current;
+            current = current.next;
+        }
+        return null;
+    }
+
+    private void reindexQueue() {
+        Node<T> current = front;
+        int index = 0;
+        while (current != null) {
+            if (current.data instanceof Passenger) {
+                Passenger p = (Passenger) current.data;
+                int jeepneyNum = (index / 22) + 1;
+                int seatNum = (index % 22) + 1;
+                p.setJeepneyNumber(jeepneyNum);
+                p.setSeatNumber(seatNum);
+            }
+            current = current.next;
+            index++;
+        }
+    }
+
+    public List<Passenger> getAllPassengers() {
+        List<Passenger> list = new ArrayList<>();
+        Node<T> current = front;
+        while (current != null) {
+            if (current.data instanceof Passenger) {
+                list.add((Passenger) current.data);
+            }
+            current = current.next;
+        }
+        return list;
+    }
+}
