@@ -1,0 +1,100 @@
+package NEXUM;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+
+public class SplashScreen extends JWindow {
+    private JProgressBar progressBar;
+    private JLabel statusLabel;
+
+    public SplashScreen(Runnable onComplete) {
+        setSize(460, 280);
+        setLocationRelativeTo(null);
+
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(new Color(13, 71, 79)); // PRIMARY_TEAL
+        content.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(235, 168, 52), 2), // ACCENT_GOLD
+                new EmptyBorder(25, 25, 25, 25)
+        ));
+
+        // Top: Branding Header
+        JPanel header = new JPanel();
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.setOpaque(false);
+
+        JLabel title = new JLabel("SAKAYSYNC");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setForeground(new Color(235, 168, 52));
+        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel sub = new JLabel("BOAC CENTRAL TERMINAL  •  20-MIN VALIDITY QUEUE KIOSK");
+        sub.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        sub.setForeground(new Color(210, 230, 232));
+        sub.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        header.add(title);
+        header.add(Box.createVerticalStrut(4));
+        header.add(sub);
+
+        // Center: Status & Progress Bar Animation
+        JPanel center = new JPanel();
+        center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
+        center.setOpaque(false);
+
+        statusLabel = new JLabel("Initializing FIFO queue engine...");
+        statusLabel.setFont(new Font("Segoe UI", Font.ITALIC, 13));
+        statusLabel.setForeground(Color.WHITE);
+        statusLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        center.add(Box.createVerticalStrut(25));
+        center.add(statusLabel);
+        center.add(Box.createVerticalStrut(15));
+
+        progressBar = new JProgressBar(0, 100);
+        progressBar.setValue(0);
+        progressBar.setStringPainted(true);
+        progressBar.setForeground(new Color(235, 168, 52));
+        progressBar.setBackground(new Color(20, 90, 100));
+        progressBar.setPreferredSize(new Dimension(390, 24));
+        progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        center.add(progressBar);
+
+        // Bottom: Nexum Footer
+        JLabel footer = new JLabel("NEXUM  •  \"Connect with the best\"");
+        footer.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        footer.setForeground(new Color(180, 210, 215));
+        footer.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        content.add(header, BorderLayout.NORTH);
+        content.add(center, BorderLayout.CENTER);
+        content.add(footer, BorderLayout.SOUTH);
+
+        add(content);
+
+        // Smooth Loading Timer
+        Timer timer = new Timer(25, e -> {
+            int current = progressBar.getValue();
+            if (current < 100) {
+                current += 2;
+                progressBar.setValue(current);
+
+                if (current == 30) {
+                    statusLabel.setText("Loading per-destination municipal queues (Santa Cruz, Gasan, Buenavista, Torrijos, Mogpog)...");
+                } else if (current == 60) {
+                    statusLabel.setText("Configuring 22-seat jeepney capacity rules...");
+                } else if (current == 85) {
+                    statusLabel.setText("Launching SAKAYSync...");
+                }
+            } else {
+                ((Timer) e.getSource()).stop();
+                dispose();
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            }
+        });
+        timer.start();
+    }
+}
