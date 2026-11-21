@@ -1,1 +1,63 @@
 
+package NEXUM;
+
+import java.util.*;
+
+public class TerminalSystem {
+    private Map<String, MyQueue<Passenger>> queues;
+    private Map<String, Integer> destinationCounters;
+    private List<Jeepney> jeepneyFleet;
+
+    public TerminalSystem() {
+        queues = new HashMap<>();
+        destinationCounters = new HashMap<>();
+        jeepneyFleet = new ArrayList<>();
+
+        for (Destination d : Destination.values()) {
+            queues.put(d.getPrefix(), new MyQueue<>());
+            destinationCounters.put(d.getPrefix(), 0);
+            Jeepney initialJeep = new Jeepney(1, d);
+            jeepneyFleet.add(initialJeep);
+        }
+    }
+
+    public Passenger addPassenger(Destination dest, PassengerType type) {
+        String prefix = dest.getPrefix();
+        int currentCount = destinationCounters.get(prefix) + 1;
+        destinationCounters.put(prefix, currentCount);
+
+        String ticketNo = String.format("%s-%03d", prefix, currentCount);
+        int jeepneyNum = ((currentCount - 1) / 22) + 1;
+        int seatNum = ((currentCount - 1) % 22) + 1;
+
+        Passenger passenger = new Passenger(ticketNo, dest, type, jeepneyNum, seatNum);
+        queues.get(prefix).enqueue(passenger);
+        return passenger;
+    }
+
+    public List<Passenger> getActiveWaitingPassengers() {
+        List<Passenger> allActive = new ArrayList<>();
+        for (Destination d : Destination.values()) {
+            allActive.addAll(queues.get(d.getPrefix()).getAllPassengers());
+        }
+        return allActive;
+    }
+
+    public String cancelReservation(String ticketNo) {
+        ticketNo = ticketNo.toUpperCase();
+        if (!ticketNo.contains("-")) return "Error: Invalid ticket format. Use prefix-number (e.g., S-001).";
+        
+        String prefix = ticketNo.split("-")[0];
+        MyQueue<Passenger> queue = queues.get(prefix);
+
+        if (queue == null) return "Error: Destination prefix not found.";
+
+        Passenger removed = queue.removeByTicket(ticketNo);
+        if (removed == null) return "Error: Ticket " + ticketNo + " not found.";
+
+        return String.format("Success! Ticket %s cancelled. Queue updated.", ticketNo);
+    }
+
+    public Map<String, MyQueue<Passenger>> getQueues() { return queues; }
+    public List<Jeepney> getJeepneyFleet() { return jeepneyFleet; }
+}
