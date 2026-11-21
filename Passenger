@@ -1,1 +1,72 @@
+package NEXUM;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+public class Passenger {
+    private String ticketNumber;
+    private Destination destination;
+    private PassengerType type;
+    private double originalFare;
+    private double finalFare;
+    private int jeepneyNumber;
+    private int seatNumber;
+    private LocalDateTime timeIssued;
+
+    public Passenger(String ticketNumber, Destination destination, PassengerType type, int jeepneyNumber, int seatNumber) {
+        this.ticketNumber = ticketNumber;
+        this.destination = destination;
+        this.type = type;
+        this.originalFare = destination.getBaseFare();
+        this.finalFare = originalFare * (1.0 - type.getDiscountRate());
+        this.jeepneyNumber = jeepneyNumber;
+        this.seatNumber = seatNumber;
+        this.timeIssued = LocalDateTime.now();
+    }
+
+    public String getTicketNumber() { return ticketNumber; }
+    public Destination getDestination() { return destination; }
+    public PassengerType getType() { return type; }
+    public double getOriginalFare() { return originalFare; }
+    public double getFinalFare() { return finalFare; }
+    public int getJeepneyNumber() { return jeepneyNumber; }
+    public void setJeepneyNumber(int jeepneyNumber) { this.jeepneyNumber = jeepneyNumber; }
+    public int getSeatNumber() { return seatNumber; }
+    public void setSeatNumber(int seatNumber) { this.seatNumber = seatNumber; }
+    public LocalDateTime getTimeIssued() { return timeIssued; }
+
+    public String getFormattedTicket() {
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("hh:mm:ss a");
+        DateTimeFormatter dateFtf = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        LocalDateTime validUntil = timeIssued.plusMinutes(20);
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("========================================\n");
+        sb.append("          SAKAYSYNC TICKET\n");
+        sb.append("========================================\n");
+        sb.append("Date              : ").append(timeIssued.format(dateFtf)).append("\n");
+        sb.append("Time Issued       : ").append(timeIssued.format(dtf)).append("\n");
+        sb.append("Valid Until       : ").append(validUntil.format(dtf)).append(" (20 mins)\n");
+        sb.append("Ticket No         : ").append(ticketNumber).append("\n");
+        sb.append("Destination       : Boac -> ").append(destination.getName()).append("\n");
+        sb.append("Passenger Type    : ").append(type).append("\n");
+        
+        if (type.getDiscountRate() > 0) {
+            sb.append(String.format("Fare              : P%.2f -> P%.2f (%.0f%% off)\n", originalFare, finalFare, type.getDiscountRate() * 100));
+        } else {
+            sb.append(String.format("Fare              : P%.2f\n", finalFare));
+        }
+        
+        sb.append("Assigned          : Jeepney ").append(jeepneyNumber).append(", Seat ").append(seatNumber).append("\n");
+        sb.append("----------------------------------------\n");
+        sb.append("NOTE: Please check the departure board.\n");
+        sb.append("If your assigned seat reaches 22, you\n");
+        sb.append("must proceed to the terminal immediately.\n");
+        if (type.getDiscountRate() > 0) {
+            sb.append("Please bring and present your ID to\n");
+            sb.append("claim your discount.\n");
+        }
+        sb.append("========================================");
+        return sb.toString();
+    }
+}
