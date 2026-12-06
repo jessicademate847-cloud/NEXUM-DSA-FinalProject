@@ -5,90 +5,65 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 public class SplashScreen extends JWindow {
-    private JProgressBar progressBar;
-    private JLabel statusLabel;
+    private static final Color PRIMARY_TEAL = new Color(13, 71, 79);
+    private static final Color ACCENT_GOLD = new Color(235, 168, 52);
 
     public SplashScreen(Runnable onComplete) {
-        setSize(460, 280);
+        setSize(520, 300);
         setLocationRelativeTo(null);
 
-        JPanel content = new JPanel(new BorderLayout());
-        content.setBackground(new Color(13, 71, 79)); // PRIMARY_TEAL
-        content.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(235, 168, 52), 2), // ACCENT_GOLD
-                new EmptyBorder(25, 25, 25, 25)
-        ));
+        JPanel content = new JPanel(new BorderLayout(0, 15));
+        content.setBackground(PRIMARY_TEAL);
+        content.setBorder(new EmptyBorder(30, 35, 25, 35));
 
-        // Top: Branding Header
-        JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.setOpaque(false);
+        JPanel centerPanel = new JPanel();
+        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
+        centerPanel.setOpaque(false);
 
-        JLabel title = new JLabel("SAKAYSYNC");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
-        title.setForeground(new Color(235, 168, 52));
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel brandLabel = new JLabel("NEXUM");
+        brandLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        brandLabel.setForeground(ACCENT_GOLD);
+        brandLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        JLabel sub = new JLabel("BOAC CENTRAL TERMINAL  •  20-MIN VALIDITY QUEUE KIOSK");
-        sub.setFont(new Font("Segoe UI", Font.PLAIN, 11));
-        sub.setForeground(new Color(210, 230, 232));
-        sub.setAlignmentX(Component.CENTER_ALIGNMENT);
+        JLabel titleLabel = new JLabel("SAKAYSYNC");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 34));
+        titleLabel.setForeground(Color.WHITE);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        header.add(title);
-        header.add(Box.createVerticalStrut(4));
-        header.add(sub);
+        JLabel subtitleLabel = new JLabel("Boac Jeepney Terminal Queue & Ticketing System");
+        subtitleLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitleLabel.setForeground(new Color(210, 230, 232));
+        subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Center: Status & Progress Bar Animation
-        JPanel center = new JPanel();
-        center.setLayout(new BoxLayout(center, BoxLayout.Y_AXIS));
-        center.setOpaque(false);
+        JLabel taglineLabel = new JLabel("\"Connect with the best, we handle the rest\"");
+        taglineLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        taglineLabel.setForeground(ACCENT_GOLD);
+        taglineLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        statusLabel = new JLabel("Initializing FIFO queue engine...");
-        statusLabel.setFont(new Font("Segoe UI", Font.ITALIC, 13));
-        statusLabel.setForeground(Color.WHITE);
-        statusLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        centerPanel.add(brandLabel);
+        centerPanel.add(Box.createVerticalStrut(6));
+        centerPanel.add(titleLabel);
+        centerPanel.add(Box.createVerticalStrut(6));
+        centerPanel.add(subtitleLabel);
+        centerPanel.add(Box.createVerticalStrut(14));
+        centerPanel.add(taglineLabel);
 
-        center.add(Box.createVerticalStrut(25));
-        center.add(statusLabel);
-        center.add(Box.createVerticalStrut(15));
-
-        progressBar = new JProgressBar(0, 100);
-        progressBar.setValue(0);
+        JProgressBar progressBar = new JProgressBar(0, 100);
         progressBar.setStringPainted(true);
-        progressBar.setForeground(new Color(235, 168, 52));
-        progressBar.setBackground(new Color(20, 90, 100));
-        progressBar.setPreferredSize(new Dimension(390, 24));
-        progressBar.setAlignmentX(Component.CENTER_ALIGNMENT);
-        center.add(progressBar);
+        progressBar.setForeground(ACCENT_GOLD);
+        progressBar.setBackground(new Color(25, 95, 105));
+        progressBar.setPreferredSize(new Dimension(0, 22));
 
-        // Bottom: Nexum Footer
-        JLabel footer = new JLabel("NEXUM  •  \"Connect with the best\"");
-        footer.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-        footer.setForeground(new Color(180, 210, 215));
-        footer.setAlignmentX(Component.CENTER_ALIGNMENT);
+        content.add(centerPanel, BorderLayout.CENTER);
+        content.add(progressBar, BorderLayout.SOUTH);
+        setContentPane(content);
 
-        content.add(header, BorderLayout.NORTH);
-        content.add(center, BorderLayout.CENTER);
-        content.add(footer, BorderLayout.SOUTH);
-
-        add(content);
-
-        // Smooth Loading Timer
-        Timer timer = new Timer(25, e -> {
-            int current = progressBar.getValue();
-            if (current < 100) {
-                current += 2;
-                progressBar.setValue(current);
-
-                if (current == 30) {
-                    statusLabel.setText("Loading per-destination municipal queues (Santa Cruz, Gasan, Buenavista, Torrijos, Mogpog)...");
-                } else if (current == 60) {
-                    statusLabel.setText("Configuring 22-seat jeepney capacity rules...");
-                } else if (current == 85) {
-                    statusLabel.setText("Launching SAKAYSync...");
-                }
-            } else {
-                ((Timer) e.getSource()).stop();
+        Timer timer = new Timer(25, null);
+        timer.addActionListener(e -> {
+            int val = progressBar.getValue() + 2;
+            progressBar.setValue(val);
+            if (val >= 100) {
+                timer.stop();
                 dispose();
                 if (onComplete != null) {
                     onComplete.run();
