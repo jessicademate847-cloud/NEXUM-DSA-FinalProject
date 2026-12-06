@@ -1,63 +1,79 @@
-
 package NEXUM;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class TerminalSystem {
-    private Map<String, MyQueue<Passenger>> queues;
-    private Map<String, Integer> destinationCounters;
-    private List<Jeepney> jeepneyFleet;
+    private final Map<String, MyQueue<Passenger>> queues;
+    private final Map<String, Integer> destinationCounters;
+    private final List<Jeepney> jeepneyFleet;
 
     public TerminalSystem() {
-        queues = new HashMap<>();
-        destinationCounters = new HashMap<>();
-        jeepneyFleet = new ArrayList<>();
+        this.queues = new HashMap<>();
+        this.destinationCounters = new HashMap<>();
+        this.jeepneyFleet = new ArrayList<>();
 
-        for (Destination d : Destination.values()) {
-            queues.put(d.getPrefix(), new MyQueue<>());
-            destinationCounters.put(d.getPrefix(), 0);
-            Jeepney initialJeep = new Jeepney(1, d);
-            jeepneyFleet.add(initialJeep);
+        for (Destination dest : Destination.values()) {
+            String prefix = dest.getPrefix();
+            queues.put(prefix, new MyQueue<>());
+            destinationCounters.put(prefix, 0);
+            jeepneyFleet.add(new Jeepney(1, dest));
         }
     }
 
-    public Passenger addPassenger(Destination dest, PassengerType type) {
-        String prefix = dest.getPrefix();
-        int currentCount = destinationCounters.get(prefix) + 1;
-        destinationCounters.put(prefix, currentCount);
+    public Passenger addPassenger(Destination destination, PassengerType type) {
+        String prefix = destination.getPrefix();
+        int nextCount = destinationCounters.get(prefix) + 1;
+        destinationCounters.put(prefix, nextCount);
 
-        String ticketNo = String.format("%s-%03d", prefix, currentCount);
-        int jeepneyNum = ((currentCount - 1) / 22) + 1;
-        int seatNum = ((currentCount - 1) % 22) + 1;
+        String ticketNumber = String.format("%s-%03d", prefix, nextCount);
+        int jeepneyNumber = ((nextCount - 1) / Jeepney.CAPACITY) + 1;
+        int seatNumber = ((nextCount - 1) % Jeepney.CAPACITY) + 1;
 
-        Passenger passenger = new Passenger(ticketNo, dest, type, jeepneyNum, seatNum);
+        Passenger passenger = new Passenger(ticketNumber, destination, type, jeepneyNumber, seatNumber);
         queues.get(prefix).enqueue(passenger);
         return passenger;
     }
 
-    public List<Passenger> getActiveWaitingPassengers() {
-        List<Passenger> allActive = new ArrayList<>();
-        for (Destination d : Destination.values()) {
-            allActive.addAll(queues.get(d.getPrefix()).getAllPassengers());
+    public String cancelReservation(String ticketNumber) {
+        if (ticketNumber == null || !ticketNumber.contains("-")) {
+            return "Invalid ticket format. Please enter a ticket like S-001.";
         }
-        return allActive;
+
+        String normalized = ticketNumber.trim().toUpperCase();
+        String prefix = normalized.split("-")[0];
+        MyQueue<Passenger> targetQueue = queues.get(prefix);
+
+        if (targetQueue == null) {
+            return "Unknown destination prefix in ticket: " + normalized;
+        }
+
+        Passenger removed = targetQueue.removeByTicket(normalized);
+        if (removed == null) {
+            return "Ticket " + normalized + " was not found in the active queue.";
+        }
+
+        return "Success! Ticket " + removed.getTicketNumber() + " (" + removed.getDestination().getName() + ") has been cancelled.";
     }
 
-    public String cancelReservation(String ticketNo) {
-        ticketNo = ticketNo.toUpperCase();
-        if (!ticketNo.contains("-")) return "Error: Invalid ticket format. Use prefix-number (e.g., S-001).";
-        
-        String prefix = ticketNo.split("-")[0];
-        MyQueue<Passenger> queue = queues.get(prefix);
-
-        if (queue == null) return "Error: Destination prefix not found.";
-
-        Passenger removed = queue.removeByTicket(ticketNo);
-        if (removed == null) return "Error: Ticket " + ticketNo + " not found.";
-
-        return String.format("Success! Ticket %s cancelled. Queue updated.", ticketNo);
+    public List<Passenger> getActiveWaitingPassengers() {
+        List<Passenger> all = new ArrayList<>();
+        for (Destination dest : Destination.values()) {
+            MyQueue<Passenger> q = queues.get(dest.getPrefix());
+            if (q != null) {
+                all.addAll(q.getAllPassengers());
+            }
+        }
+        return all;
     }
 
-    public Map<String, MyQueue<Passenger>> getQueues() { return queues; }
-    public List<Jeepney> getJeepneyFleet() { return jeepneyFleet; }
+    public Map<String, MyQueue<Passenger>> getQueues() {
+        return queues;
+    }
+
+    public List<Jeepney> getJeepneyFleet() {
+        return jeepneyFleet;
+    }
 }
