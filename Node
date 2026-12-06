@@ -1,4 +1,3 @@
-
 package NEXUM;
 
 public class Node<T> {
